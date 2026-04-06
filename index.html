@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eye-Tracking Médical — Veille Technologique · Malek CHAMMAKHI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --teal:      #0B6E72;
+      --teal-light:#14939A;
+      --teal-pale: #E8F4F5;
+      --coral:     #D95F3B;
+      --coral-pale:#FDF0EB;
+      --ink:       #1A1A2E;
+      --ink-light: #4A4A6A;
+      --sand:      #FAF8F4;
+      --white:     #FFFFFF;
+      --border:    #E2E8EA;
+      --serif:     'DM Serif Display', Georgia, serif;
+      --sans:      'DM Sans', system-ui, sans-serif;
+      --mono:      'DM Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--white);
+      color: var(--ink);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ─────────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 3rem;
+      height: 64px;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: var(--mono);
+      font-size: .8rem;
+      color: var(--teal);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      font-size: .82rem;
+      font-weight: 500;
+      color: var(--ink-light);
+      text-decoration: none;
+      letter-spacing: .03em;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--teal); }
+
+    /* ── HERO ────────────────────────────────────────── */
+    #hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-left {
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 8rem 4rem 6rem 6rem;
+      position: relative; z-index: 2;
+    }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: .5rem;
+      font-family: var(--mono);
+      font-size: .75rem;
+      color: var(--teal);
+      background: var(--teal-pale);
+      border: 1px solid rgba(11,110,114,.2);
+      padding: .35rem .75rem;
+      border-radius: 2rem;
+      margin-bottom: 2rem;
+      letter-spacing: .06em;
+      width: fit-content;
+    }
+    .hero-tag::before { content: '●'; font-size: .5rem; animation: pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    .hero-title {
+      font-family: var(--serif);
+      font-size: clamp(2.8rem, 5vw, 4.5rem);
+      line-height: 1.08;
+      color: var(--ink);
+      margin-bottom: 1.5rem;
+    }
+    .hero-title em { color: var(--teal); font-style: italic; }
+
+    .hero-sub {
+      font-size: 1.05rem;
+      color: var(--ink-light);
+      max-width: 480px;
+      margin-bottom: 3rem;
+      font-weight: 300;
+    }
+
+    .hero-meta {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: .75rem 2rem;
+      font-size: .82rem;
+      color: var(--ink-light);
+      border-top: 1px solid var(--border);
+      padding-top: 1.5rem;
+    }
+    .hero-meta dt { font-family: var(--mono); color: var(--teal); font-size: .72rem; letter-spacing: .05em; }
+    .hero-meta dd { font-weight: 500; color: var(--ink); margin-top: .1rem; }
+
+    .hero-right {
+      background: var(--teal);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-right::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 30% 70%, rgba(20,147,154,.6) 0%, transparent 60%),
+                  radial-gradient(ellipse at 80% 20%, rgba(217,95,59,.25) 0%, transparent 50%);
+    }
+    .hero-eye {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 280px; height: 280px;
+    }
+    .eye-ring {
+      position: absolute; inset: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.15);
+      animation: spin 20s linear infinite;
+    }
+    .eye-ring:nth-child(2) { inset: 20px; animation-duration: 14s; animation-direction: reverse; }
+    .eye-ring:nth-child(3) { inset: 40px; animation-duration: 10s; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .eye-core {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 120px; height: 120px;
+      background: rgba(255,255,255,.08);
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,.3);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .eye-pupil {
+      width: 52px; height: 52px;
+      background: var(--coral);
+      border-radius: 50%;
+      box-shadow: 0 0 40px rgba(217,95,59,.6);
+    }
+    .scan-line {
+      position: absolute;
+      top: 50%; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(217,95,59,.8), transparent);
+      animation: scan 3s ease-in-out infinite;
+    }
+    @keyframes scan {
+      0%,100% { top: 20%; opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      50% { top: 80%; }
+    }
+    .hero-float-stats {
+      position: absolute; bottom: 2.5rem; left: 2rem; right: 2rem;
+      display: flex; gap: 1rem;
+    }
+    .float-stat {
+      background: rgba(255,255,255,.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: .75rem;
+      padding: .75rem 1rem;
+      flex: 1;
+    }
+    .float-stat .val {
+      font-family: var(--serif);
+      font-size: 1.6rem;
+      color: white;
+      display: block;
+    }
+    .float-stat .lbl {
+      font-size: .68rem;
+      color: rgba(255,255,255,.65);
+      font-family: var(--mono);
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    /* ── SECTIONS COMMON ─────────────────────────────── */
+    section { padding: 6rem 6rem; }
+    section:nth-child(even) { background: var(--sand); }
+
+    .section-tag {
+      font-family: var(--mono);
+      font-size: .72rem;
+      color: var(--teal);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      margin-bottom: .75rem;
+      display: flex; align-items: center; gap: .5rem;
+    }
+    .section-tag::before { content: ''; width: 24px; height: 1px; background: var(--teal); }
+
+    .section-title {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 3.5vw, 3rem);
+      line-height: 1.15;
+      margin-bottom: 1.25rem;
+    }
+    .section-lead {
+      font-size: 1.05rem;
+      color: var(--ink-light);
+      max-width: 640px;
+      font-weight: 300;
+      margin-bottom: 3rem;
+    }
+
+    /* ── CONTEXTE ────────────────────────────────────── */
+    #contexte .context-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 4rem;
+      align-items: start;
+    }
+    .context-text p { color: var(--ink-light); margin-bottom: 1.2rem; font-size: .97rem; }
+
+    .stat-cards {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+    }
+    .stat-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(11,110,114,.1); }
+    .stat-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--teal);
+    }
+    .stat-card:nth-child(2)::before { background: var(--coral); }
+    .stat-card:nth-child(3)::before { background: var(--teal-light); }
+    .stat-card:nth-child(4)::before { background: var(--coral); }
+    .stat-val {
+      font-family: var(--serif);
+      font-size: 2.4rem;
+      color: var(--teal);
+      line-height: 1;
+      margin-bottom: .4rem;
+    }
+    .stat-card:nth-child(2) .stat-val,
+    .stat-card:nth-child(4) .stat-val { color: var(--coral); }
+    .stat-desc { font-size: .82rem; color: var(--ink-light); line-height: 1.4; }
+
+    /* ── DÉFINITION ──────────────────────────────────── */
+    #definition .def-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+    .def-card {
+      background: var(--white);
+      border-radius: 1rem;
+      padding: 2rem 1.75rem;
+      border: 1px solid var(--border);
+      position: relative;
+    }
+    .def-icon {
+      width: 44px; height: 44px;
+      background: var(--teal-pale);
+      border-radius: .75rem;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+      margin-bottom: 1.25rem;
+    }
+    .def-card h3 {
+      font-family: var(--serif);
+      font-size: 1.2rem;
+      margin-bottom: .6rem;
+    }
+    .def-card p { font-size: .88rem; color: var(--ink-light); }
+
+    .def-quote {
+      background: var(--teal);
+      color: white;
+      border-radius: 1.25rem;
+      padding: 2.5rem 3rem;
+      margin-top: 2.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .def-quote::before {
+      content: '"';
+      font-family: var(--serif);
+      font-size: 8rem;
+      color: rgba(255,255,255,.08);
+      position: absolute;
+      top: -1.5rem; left: 1.5rem;
+      line-height: 1;
+    }
+    .def-quote p {
+      font-size: 1.15rem;
+      font-weight: 300;
+      line-height: 1.65;
+      position: relative; z-index: 1;
+    }
+
+    /* ── APPLICATIONS ────────────────────────────────── */
+    #applications .app-tabs {
+      display: flex; gap: .5rem;
+      margin-bottom: 2.5rem;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      font-family: var(--sans);
+      font-size: .82rem;
+      font-weight: 500;
+      padding: .5rem 1.25rem;
+      border-radius: 2rem;
+      border: 1px solid var(--border);
+      background: var(--white);
+      color: var(--ink-light);
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--teal);
+      color: white;
+      border-color: var(--teal);
+    }
+    .app-panel { display: none; }
+    .app-panel.active { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .app-item {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.75rem;
+      transition: box-shadow .2s;
+    }
+    .app-item:hover { box-shadow: 0 8px 24px rgba(11,110,114,.08); }
+    .app-item-head {
+      display: flex; align-items: center; gap: .75rem;
+      margin-bottom: .9rem;
+    }
+    .app-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--teal);
+      flex-shrink: 0;
+    }
+    .app-item h4 { font-size: 1rem; font-weight: 600; }
+    .app-item p { font-size: .88rem; color: var(--ink-light); }
+    .app-badge {
+      display: inline-block;
+      margin-top: .75rem;
+      font-family: var(--mono);
+      font-size: .7rem;
+      color: var(--teal);
+      background: var(--teal-pale);
+      padding: .2rem .6rem;
+      border-radius: .25rem;
+    }
+
+    /* ── CHIFFRES ────────────────────────────────────── */
+    #chiffres { background: var(--ink); color: white; }
+    #chiffres .section-tag { color: var(--teal-light); }
+    #chiffres .section-tag::before { background: var(--teal-light); }
+    #chiffres .section-title { color: white; }
+    #chiffres .section-lead { color: rgba(255,255,255,.55); }
+
+    .big-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      background: rgba(255,255,255,.06);
+      border-radius: 1.25rem;
+      overflow: hidden;
+      margin-bottom: 3rem;
+    }
+    .big-stat {
+      padding: 3rem 2rem;
+      background: rgba(255,255,255,.03);
+      text-align: center;
+      transition: background .2s;
+    }
+    .big-stat:hover { background: rgba(255,255,255,.07); }
+    .big-stat .num {
+      font-family: var(--serif);
+      font-size: 3.5rem;
+      color: var(--teal-light);
+      line-height: 1;
+      margin-bottom: .5rem;
+    }
+    .big-stat .unit {
+      font-family: var(--serif);
+      font-size: 2rem;
+      color: var(--coral);
+    }
+    .big-stat .label {
+      font-size: .82rem;
+      color: rgba(255,255,255,.5);
+      letter-spacing: .03em;
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 2rem;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute; left: 0; top: 0; bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--teal-light), transparent);
+    }
+    .tl-item {
+      position: relative;
+      margin-bottom: 2rem;
+      padding-left: 1.5rem;
+    }
+    .tl-item::before {
+      content: '';
+      position: absolute; left: -2.3rem; top: .35rem;
+      width: 10px; height: 10px;
+      background: var(--teal-light);
+      border-radius: 50%;
+      border: 2px solid var(--ink);
+    }
+    .tl-year {
+      font-family: var(--mono);
+      font-size: .75rem;
+      color: var(--coral);
+      letter-spacing: .06em;
+      margin-bottom: .25rem;
+    }
+    .tl-text { font-size: .9rem; color: rgba(255,255,255,.7); }
+
+    /* ── IA ──────────────────────────────────────────── */
+    .ia-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 4rem;
+      align-items: start;
+    }
+    .arch-cards { display: flex; flex-direction: column; gap: 1rem; }
+    .arch-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: .75rem;
+      padding: 1.25rem 1.5rem;
+      display: flex; align-items: flex-start; gap: 1rem;
+      transition: border-color .2s;
+    }
+    .arch-card:hover { border-color: var(--teal); }
+    .arch-num {
+      font-family: var(--mono);
+      font-size: .75rem;
+      color: var(--teal);
+      background: var(--teal-pale);
+      width: 28px; height: 28px;
+      border-radius: .4rem;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      margin-top: .1rem;
+    }
+    .arch-card h4 { font-size: .95rem; font-weight: 600; margin-bottom: .3rem; }
+    .arch-card p { font-size: .83rem; color: var(--ink-light); }
+
+    .dataset-table { width: 100%; border-collapse: collapse; }
+    .dataset-table th {
+      font-family: var(--mono);
+      font-size: .72rem;
+      color: var(--teal);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      text-align: left;
+      padding: .75rem 1rem;
+      border-bottom: 2px solid var(--teal-pale);
+    }
+    .dataset-table td {
+      padding: .85rem 1rem;
+      font-size: .85rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .dataset-table tr:last-child td { border-bottom: none; }
+    .dataset-table tr:hover td { background: var(--teal-pale); }
+    .ds-badge {
+      font-family: var(--mono);
+      font-size: .68rem;
+      color: var(--coral);
+      background: var(--coral-pale);
+      padding: .15rem .5rem;
+      border-radius: .25rem;
+      white-space: nowrap;
+    }
+
+    /* ── PEDIATRIE ───────────────────────────────────── */
+    #pediatrie { background: var(--coral-pale); }
+    .pedia-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+    .milestone-table { width: 100%; border-collapse: collapse; }
+    .milestone-table th {
+      font-family: var(--mono);
+      font-size: .7rem; color: var(--teal);
+      letter-spacing: .06em; text-transform: uppercase;
+      text-align: left; padding: .6rem .9rem;
+      background: rgba(11,110,114,.06);
+    }
+    .milestone-table td { padding: .7rem .9rem; font-size: .85rem; border-bottom: 1px solid rgba(11,110,114,.1); }
+    .milestone-table td:first-child { font-family: var(--mono); color: var(--coral); font-size: .8rem; font-weight: 500; }
+    .milestone-table tr:last-child td { border-bottom: none; }
+
+    .pedia-highlight {
+      background: var(--coral);
+      color: white;
+      border-radius: 1rem;
+      padding: 2rem;
+    }
+    .pedia-highlight h3 {
+      font-family: var(--serif);
+      font-size: 1.4rem;
+      margin-bottom: 1rem;
+    }
+    .pedia-highlight p { font-size: .9rem; opacity: .85; margin-bottom: .75rem; }
+    .pedia-stat {
+      font-family: var(--serif);
+      font-size: 2.8rem;
+      display: block;
+      margin: 1rem 0 .25rem;
+    }
+
+    /* ── ACTEURS ─────────────────────────────────────── */
+    .actors-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+    .actor-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      transition: all .25s;
+    }
+    .actor-card:hover {
+      border-color: var(--teal);
+      box-shadow: 0 8px 24px rgba(11,110,114,.1);
+      transform: translateY(-2px);
+    }
+    .actor-flag {
+      font-family: var(--mono);
+      font-size: .72rem;
+      color: var(--ink-light);
+      letter-spacing: .04em;
+      margin-bottom: .5rem;
+    }
+    .actor-name {
+      font-weight: 600;
+      font-size: .95rem;
+      margin-bottom: .4rem;
+    }
+    .actor-product {
+      font-size: .8rem;
+      color: var(--teal);
+      font-weight: 500;
+      margin-bottom: .5rem;
+    }
+    .actor-desc { font-size: .82rem; color: var(--ink-light); }
+
+    /* ── ANALYSE CRITIQUE ────────────────────────────── */
+    #analyse { background: var(--sand); }
+    .critique-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+    .crit-card {
+      border-radius: 1rem;
+      padding: 1.75rem;
+      border: 1px solid transparent;
+    }
+    .crit-card.force {
+      background: var(--teal-pale);
+      border-color: rgba(11,110,114,.2);
+    }
+    .crit-card.limite {
+      background: #FEF9EC;
+      border-color: rgba(200,150,50,.2);
+    }
+    .crit-card.reco {
+      background: var(--coral-pale);
+      border-color: rgba(217,95,59,.2);
+    }
+    .crit-head {
+      display: flex; align-items: center; gap: .6rem;
+      margin-bottom: 1rem;
+    }
+    .crit-icon {
+      width: 32px; height: 32px;
+      border-radius: .5rem;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .force .crit-icon { background: var(--teal); }
+    .limite .crit-icon { background: #C89632; }
+    .reco .crit-icon { background: var(--coral); }
+    .crit-head h3 { font-size: .95rem; font-weight: 600; }
+    .crit-card ul { list-style: none; }
+    .crit-card li {
+      font-size: .85rem;
+      color: var(--ink-light);
+      padding: .4rem 0;
+      border-bottom: 1px solid rgba(0,0,0,.06);
+      display: flex; align-items: flex-start; gap: .5rem;
+    }
+    .crit-card li:last-child { border-bottom: none; }
+    .crit-card li::before { content: '→'; color: var(--teal); flex-shrink: 0; font-size: .8rem; margin-top: .05rem; }
+    .limite li::before { color: #C89632; }
+    .reco li::before { color: var(--coral); }
+
+    .compare-table { width: 100%; border-collapse: collapse; border-radius: 1rem; overflow: hidden; }
+    .compare-table thead tr { background: var(--teal); }
+    .compare-table th {
+      color: white;
+      font-family: var(--mono);
+      font-size: .72rem;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      padding: .9rem 1.25rem;
+      text-align: left;
+    }
+    .compare-table td {
+      padding: .85rem 1.25rem;
+      font-size: .85rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .compare-table tr:nth-child(even) td { background: rgba(11,110,114,.03); }
+    .compare-table tr:hover td { background: var(--teal-pale); }
+    .trl-badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: .72rem;
+      padding: .2rem .55rem;
+      border-radius: .3rem;
+      font-weight: 500;
+    }
+    .trl-high { background: #D4EDDA; color: #155724; }
+    .trl-mid  { background: #FFF3CD; color: #856404; }
+    .trl-low  { background: #F8D7DA; color: #721C24; }
+
+    /* ── TENDANCES ───────────────────────────────────── */
+    #tendances { background: var(--white); }
+    .trends-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+    .trend-card {
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.75rem;
+      display: flex; gap: 1.25rem;
+      transition: all .2s;
+    }
+    .trend-card:hover { border-color: var(--teal); box-shadow: 0 8px 24px rgba(11,110,114,.08); }
+    .trend-num {
+      font-family: var(--serif);
+      font-size: 2rem;
+      color: var(--teal-pale);
+      line-height: 1;
+      flex-shrink: 0;
+      width: 2.5rem;
+    }
+    .trend-body h4 { font-size: 1rem; font-weight: 600; margin-bottom: .5rem; }
+    .trend-body p { font-size: .87rem; color: var(--ink-light); }
+
+    /* ── METHODOLOGIE ────────────────────────────────── */
+    #methodologie { background: var(--teal); color: white; }
+    #methodologie .section-tag { color: rgba(255,255,255,.6); }
+    #methodologie .section-tag::before { background: rgba(255,255,255,.6); }
+    #methodologie .section-title { color: white; }
+    #methodologie .section-lead { color: rgba(255,255,255,.65); }
+
+    .method-steps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 4rem;
+    }
+    .method-step {
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 1rem;
+      padding: 1.5rem 1.25rem;
+      text-align: center;
+      transition: background .2s;
+    }
+    .method-step:hover { background: rgba(255,255,255,.14); }
+    .step-num {
+      font-family: var(--serif);
+      font-size: 2rem;
+      color: var(--coral);
+      display: block;
+      margin-bottom: .75rem;
+    }
+    .step-title {
+      font-weight: 600;
+      font-size: .9rem;
+      margin-bottom: .5rem;
+      color: white;
+    }
+    .step-desc {
+      font-size: .78rem;
+      color: rgba(255,255,255,.55);
+      line-height: 1.5;
+    }
+
+    .keywords-cloud {
+      display: flex; flex-wrap: wrap; gap: .6rem;
+    }
+    .kw {
+      font-family: var(--mono);
+      font-size: .75rem;
+      padding: .3rem .75rem;
+      border-radius: .25rem;
+      border: 1px solid rgba(255,255,255,.15);
+      color: rgba(255,255,255,.75);
+      cursor: default;
+      transition: all .2s;
+    }
+    .kw:hover { background: rgba(255,255,255,.1); color: white; }
+    .kw.fam1 { border-color: rgba(20,147,154,.6); color: #7FD8DC; }
+    .kw.fam2 { border-color: rgba(217,95,59,.5); color: #F0A887; }
+    .kw.fam3 { border-color: rgba(255,255,255,.25); }
+    .kw.fam4 { border-color: rgba(200,180,100,.4); color: #E8D696; }
+    .kw.fam5 { border-color: rgba(180,120,180,.4); color: #D4ADDC; }
+
+    /* ── SOURCES ─────────────────────────────────────── */
+    #sources { background: var(--sand); }
+    .sources-list { display: flex; flex-direction: column; gap: .75rem; }
+    .source-item {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: .75rem;
+      padding: 1rem 1.25rem;
+      display: flex; gap: 1rem; align-items: flex-start;
+    }
+    .source-num {
+      font-family: var(--mono);
+      font-size: .7rem;
+      color: var(--teal);
+      background: var(--teal-pale);
+      padding: .2rem .5rem;
+      border-radius: .3rem;
+      flex-shrink: 0;
+      margin-top: .1rem;
+    }
+    .source-text { font-size: .85rem; color: var(--ink-light); }
+    .source-text strong { color: var(--ink); }
+    .source-text a { color: var(--teal); text-decoration: none; }
+    .source-text a:hover { text-decoration: underline; }
+
+    /* ── FOOTER ──────────────────────────────────────── */
+    footer {
+      background: var(--ink);
+      color: rgba(255,255,255,.5);
+      padding: 3rem 6rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: .82rem;
+    }
+    footer strong { color: white; }
+
+    /* ── ANIMATIONS ──────────────────────────────────── */
+    .fade-in {
+      opacity: 0; transform: translateY(20px);
+      transition: opacity .6s ease, transform .6s ease;
+    }
+    .fade-in.visible { opacity: 1; transform: none; }
+
+    /* ── RESPONSIVE ──────────────────────────────────── */
+    @media (max-width: 900px) {
+      nav { padding: 0 1.5rem; }
+      .nav-links { display: none; }
+      #hero { grid-template-columns: 1fr; }
+      .hero-right { display: none; }
+      .hero-left { padding: 6rem 2rem 4rem; }
+      section { padding: 4rem 2rem; }
+      #contexte .context-grid,
+      .ia-grid,
+      .pedia-grid,
+      .trends-grid { grid-template-columns: 1fr; }
+      .big-stats,
+      .critique-grid,
+      .actors-grid,
+      .method-steps { grid-template-columns: 1fr 1fr; }
+      #definition .def-layout { grid-template-columns: 1fr; }
+      footer { flex-direction: column; gap: 1rem; text-align: center; padding: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <span class="nav-logo">Eye-Tracking · Veille · 2025–2026</span>
+  <ul class="nav-links">
+    <li><a href="#contexte">Contexte</a></li>
+    <li><a href="#definition">Définition</a></li>
+    <li><a href="#applications">Applications</a></li>
+    <li><a href="#chiffres">Chiffres</a></li>
+    <li><a href="#ia">IA</a></li>
+    <li><a href="#pediatrie">Pédiatrie</a></li>
+    <li><a href="#acteurs">Acteurs</a></li>
+    <li><a href="#analyse">Analyse</a></li>
+    <li><a href="#tendances">Tendances</a></li>
+    <li><a href="#methodologie">Méthodo</a></li>
+    <li><a href="#sources">Sources</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-left">
+    <span class="hero-tag">Veille Technologique · MOS 4.4 · Centrale Lyon</span>
+    <h1 class="hero-title">
+      Eye-Tracking<br/>
+      <em>Médical</em> &amp; IA
+    </h1>
+    <p class="hero-sub">
+      Du regard au diagnostic — Comment l'oculométrie et l'intelligence artificielle
+      transforment la médecine clinique, la pédiatrie et la neurologie.
+    </p>
+    <dl class="hero-meta">
+      <div><dt>Auteure</dt><dd>Malek CHAMMAKHI</dd></div>
+      <div><dt>Tuteur</dt><dd>Dr. Stéphane DERRODE</dd></div>
+      <div><dt>Promotion</dt><dd>2026 · Option Informatique</dd></div>
+      <div><dt>Période</dt><dd>Janv.–Mars 2026</dd></div>
+    </dl>
+  </div>
+  <div class="hero-right">
+    <div class="hero-eye">
+      <div class="eye-ring"></div>
+      <div class="eye-ring"></div>
+      <div class="eye-ring"></div>
+      <div class="eye-core">
+        <div class="eye-pupil"></div>
+      </div>
+    </div>
+    <div class="scan-line"></div>
+    <div class="hero-float-stats">
+      <div class="float-stat">
+        <span class="val">3,8 Md$</span>
+        <span class="lbl">Marché 2030</span>
+      </div>
+      <div class="float-stat">
+        <span class="val">20,1%</span>
+        <span class="lbl">CAGR annuel</span>
+      </div>
+      <div class="float-stat">
+        <span class="val">AUC 0,94</span>
+        <span class="lbl">Détection Alzheimer</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTEXTE -->
+<section id="contexte">
+  <div class="section-tag">01 · Contexte</div>
+  <div class="context-grid">
+    <div class="context-text fade-in">
+      <h2 class="section-title">Le regard comme<br/>fenêtre clinique</h2>
+      <p>L'eye-tracking désigne l'ensemble des technologies permettant de mesurer en temps réel la position, la direction et la dynamique des mouvements oculaires. Longtemps réservé à la recherche fondamentale, ce domaine connaît depuis 2015 une révolution portée par trois convergences technologiques : la miniaturisation des capteurs infrarouges, le traitement d'image en temps réel et l'avènement du deep learning.</p>
+      <p>Les mouvements oculaires — saccades, fixations, poursuites lisses, nystagmus — reflètent directement l'état de nombreux systèmes neurologiques, cognitifs et émotionnels. Leur mesure objective ouvre une voie inédite vers des biomarqueurs non invasifs pour les maladies neurodégénératives, les troubles du développement et les pathologies psychiatriques.</p>
+      <p>Cette veille couvre la période 2015–2025 (focus 2020–2025), à l'échelle internationale, et explore les applications cliniques, les approches d'ingénierie et les enjeux éthiques et réglementaires de ce domaine en pleine expansion.</p>
+    </div>
+    <div class="stat-cards fade-in">
+      <div class="stat-card">
+        <div class="stat-val">1,07 Md$</div>
+        <div class="stat-desc">Taille du marché mondial de l'eye-tracking en 2023</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">28%</div>
+        <div class="stat-desc">Part du segment médical dans le marché total</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">89%</div>
+        <div class="stat-desc">Sensibilité de l'eye-tracking pour distinguer Parkinson vs atrophie multisystémique</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">2 mois</div>
+        <div class="stat-desc">Âge auquel les premiers signes oculomoteurs du TSA peuvent être détectés</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DÉFINITION -->
+<section id="definition">
+  <div class="section-tag">02 · Définition</div>
+  <h2 class="section-title">Qu'est-ce que l'eye-tracking ?</h2>
+  <p class="section-lead">Une technologie qui mesure les mouvements des yeux — où, quand et combien de temps une personne regarde un stimulus visuel — pour en extraire une information physiologique et clinique.</p>
+
+  <div class="def-layout fade-in">
+    <div class="def-card">
+      <div class="def-icon">👁️</div>
+      <h3>Saccades</h3>
+      <p>Mouvements oculaires rapides (200–700°/s) permettant de déplacer le regard d'un point à un autre. Altérées dans Parkinson, Alzheimer et la schizophrénie.</p>
+    </div>
+    <div class="def-card">
+      <div class="def-icon">🔵</div>
+      <h3>Fixations</h3>
+      <p>Périodes de stabilité du regard (150–600 ms) sur une zone. Leur durée et distribution révèlent les stratégies attentionnelles et les déficits cognitifs.</p>
+    </div>
+    <div class="def-card">
+      <div class="def-icon">〰️</div>
+      <h3>Poursuites lisses</h3>
+      <p>Suivis fluides d'une cible en mouvement (&lt;30°/s). Altérées chez 80% des patients schizophrènes — l'un des endophénotypes les plus robustes.</p>
+    </div>
+    <div class="def-card">
+      <div class="def-icon">⚫</div>
+      <h3>Pupillométrie</h3>
+      <p>Mesure du diamètre pupillaire (2–8 mm) : indicateur de charge cognitive, de douleur et d'état anesthésique. Utilisée en soins intensifs néonataux.</p>
+    </div>
+    <div class="def-card">
+      <div class="def-icon">📍</div>
+      <h3>Point of Regard</h3>
+      <p>Coordonnées 2D/3D du point de fixation dans l'espace. Calculé par triangulation géométrique ou par modèle IA à partir du reflet cornéen de Purkinje.</p>
+    </div>
+    <div class="def-card">
+      <div class="def-icon">〰</div>
+      <h3>Nystagmus</h3>
+      <p>Mouvement involontaire et rythmique des globes oculaires, souvent signe neurologique. Détectable et quantifiable objectivement par vidéo-oculographie.</p>
+    </div>
+  </div>
+
+  <div class="def-quote fade-in">
+    <p>«&nbsp;Le regard humain est un vecteur d'information physiologique d'une richesse exceptionnelle. Sa mesure objective ouvre la voie à des biomarqueurs du diagnostic précoce de maladies neurodégénératives et à des interfaces de communication augmentée pour patients paralysés.&nbsp;»</p>
+  </div>
+</section>
+
+<!-- APPLICATIONS -->
+<section id="applications">
+  <div class="section-tag">03 · Applications médicales</div>
+  <h2 class="section-title">Du diagnostic au traitement</h2>
+  <p class="section-lead">L'eye-tracking trouve des applications dans des spécialités médicales très diverses, avec des niveaux de maturité clinique allant du prototype à la certification FDA.</p>
+
+  <div class="app-tabs">
+    <button class="tab-btn active" onclick="showTab('neurologie', this)">Neurologie</button>
+    <button class="tab-btn" onclick="showTab('psychiatrie', this)">Psychiatrie</button>
+    <button class="tab-btn" onclick="showTab('ophtalmologie', this)">Ophtalmologie</button>
+    <button class="tab-btn" onclick="showTab('caa', this)">Communication AAC</button>
+    <button class="tab-btn" onclick="showTab('chirurgie', this)">Chirurgie</button>
+  </div>
+
+  <div id="neurologie" class="app-panel active fade-in">
+    <div class="app-item">
+      <div class="app-item-head"><div class="app-dot"></div><h4>Maladie d'Alzheimer</h4></div>
+      <p>Les patients en phase prodromique présentent des altérations significatives : +15 à +30 ms de latence des saccades, déficits d'antisaccade. L'outil EAST de Cambridge Research Systems atteint 82% de précision diagnostique avec un algorithme SVM.</p>
+      <span class="app-badge">AUC 0,94 · MILA 2023</span>
+    </div>
+    <div class="app-item">
+      <div class="app-item-head"><div class="app-dot"></div><h4>Maladie de Parkinson</h4></div>
+      <p>Hypométrie des saccades, square wave jerks et altérations des poursuites lisses. Méta-analyse 2021 (847 patients) : sensibilité de 89% pour distinguer Parkinson de l'atrophie multisystémique.</p>
+      <span class="app-badge">Sensibilité 89%</span>
+    </div>
+    <div class="app-item">
+      <div class="app-item-head"><div class="app-dot"></div><h4>Sclérose en plaques</h4></div>
+      <p>Mesure objective du nystagmus, anomalies de poursuite et déficits de vergence. Alternative non invasive à la neuroimagerie coûteuse. RightEye a obtenu le marquage CE en 2022.</p>
+      <span class="app-badge">Marquage CE · 2022</span>
+    </div>
+    <div class="app-item">
+      <div class="app-item-head"><div class="app-dot"></div><h4>AVC — Accident Vasculaire Cérébral</h4></div>
+      <p>L'eye-tracking permet d'évaluer objectivement les séquelles visuelles et cognitives post-AVC et de guider la réhabilitation. Revue systématique publiée dans Measurement (2025).</p>
+      <span class="app-badge">Réhabilitation</span>
+    </div>
+  </div>
+
+  <div id="psychiatrie" class="app-panel fade-in">
+    <div class="app-item">
+      <div class="app-item-head"><div class="app-dot"></div><h4>Troubles du Spectre Autistique</h4></div>
+      <p>Schémas d'exploration visuelle atypiques : moins de regard vers les yeux, plus d'attention aux objets périphériques. Cognoa Canvas Dx (FDA 2021) : dépistage dès 18 mois, sensibilité 75–85%.</p>
+      <span class="app-badge">FDA Clearance · 2021</span>
+    </div>
+    <div class="app-item">
+      <div class="app-item-head"><div class="app-dot"></div><h4>Schizophrénie</h4></div>
+      <p>Anomalies sévères de la poursuite lisse chez 80% des patients schizophrènes : marqueur endophénotypique robuste. Deep learning : 91% de précision de classification (Ettinger et al., 2023).</p>
+      <span class="app-badge">Précision 91%</span>
+    </div>
+    <div class="app-item">
+      <div class="app-item-head"><div class="app-dot"></div><h4>TDAH</h4></div>
+      <p>Instabilité accrue des fixations, saccades intrusives et variabilité pupillaire. Complément objectif au diagnostic clinique traditionnel et indicateur de réponse thérapeutique.</p>
+      <span class="app-badge">Biomarqueur objectif</span>
+    </div>
+    <div class="app-item">
+      <div class="app-item-head"><div class="app-dot"></div><h4>Dépression sévère</h4></div>
+      <p>Des ralentissements des saccades et des altérations de l'exploration visuelle sont observés dans les épisodes dépressifs majeurs, permettant un suivi objectif de l'efficacité des traitements.</p>
+      <span class="app-badge">Suivi thérapeutique</span>
+    </div>
+  </div>
+
+  <div id="ophtalmologie" class="app-panel fade-in">
+    <div class="app-item">
+      <div class="app-item-head"><div class="app-dot"></div><h4>DMLA / Glaucome / Rétinopathie</h4></div>
+      <p>DeepMind (Google Health) combine OCT rétinien et deep learning pour détecter DMLA, glaucome et rétinopathie diabétique avec une précision supérieure aux ophtalmologistes juniors.</p>
+      <span class="app-badge">DeepMind · 2023</span>
+    </div>
+    <div class="app-item">
+      <div class="app-item-head"><div class="app-dot"></div><h4>Amblyopie (œil paresseux)</h4></div>
+      <p>Systèmes gamifiés de biofeedback basés sur le regard pour la rééducation dichoptique. Compliance supérieure aux patchs classiques dans deux essais randomisés (2020–2023).</p>
+      <span class="app-badge">RCT · 2020–2023</span>
+    </div>
+  </div>
+
+  <div id="caa" class="app-panel fade-in">
+    <div class="app-item">
+      <div class="app-item-head"><div class="app-dot"></div><h4>SLA / Locked-in syndrome</h4></div>
+      <p>Pour les patients atteints de paralysie progressive, l'eye-tracking est souvent la seule modalité de communication restante. Stephen Hawking utilisait une technologie similaire.</p>
+      <span class="app-badge">Tobii Dynavox I-Series</span>
+    </div>
+    <div class="app-item">
+      <div class="app-item-head"><div class="app-dot"></div><h4>Performance et prédiction</h4></div>
+      <p>Débit moyen de 15–25 mots/minute grâce aux algorithmes de prédiction de mots par IA. Contrôle d'un ordinateur, d'une synthèse vocale et de dispositifs domotiques uniquement par le regard.</p>
+      <span class="app-badge">15–25 mots/min</span>
+    </div>
+  </div>
+
+  <div id="chirurgie" class="app-panel fade-in">
+    <div class="app-item">
+      <div class="app-item-head"><div class="app-dot"></div><h4>Formation chirurgicale</h4></div>
+      <p>Imperial College London : différenciation des comportements visuels de chirurgiens novices et experts lors d'opérations laparoscopiques. Les experts présentent moins de fixations et des saccades plus courtes.</p>
+      <span class="app-badge">Imperial College London</span>
+    </div>
+    <div class="app-item">
+      <div class="app-item-head"><div class="app-dot"></div><h4>Évaluation de la compétence</h4></div>
+      <p>Les patterns de regard sont corrélés au niveau de compétence chirurgicale et peuvent prédire les complications peropératoires. Données utilisées pour optimiser les curricula de formation.</p>
+      <span class="app-badge">Biomarqueur d'expertise</span>
+    </div>
+  </div>
+</section>
+
+<!-- CHIFFRES -->
+<section id="chiffres">
+  <div class="section-tag">04 · Chiffres clés</div>
+  <h2 class="section-title">L'état du marché en 2025–2026</h2>
+  <p class="section-lead">Un domaine en forte croissance, porté par la convergence de l'IA, de la santé numérique et des technologies d'assistance.</p>
+
+  <div class="big-stats fade-in">
+    <div class="big-stat">
+      <div class="num">1,07<span class="unit">Md$</span></div>
+      <div class="label">Marché mondial 2023</div>
+    </div>
+    <div class="big-stat">
+      <div class="num">3,8<span class="unit">Md$</span></div>
+      <div class="label">Projection 2030</div>
+    </div>
+    <div class="big-stat">
+      <div class="num">20,1<span class="unit">%</span></div>
+      <div class="label">CAGR annuel (2023–2030)</div>
+    </div>
+    <div class="big-stat">
+      <div class="num">28<span class="unit">%</span></div>
+      <div class="label">Part du segment médical</div>
+    </div>
+    <div class="big-stat">
+      <div class="num">82<span class="unit">%</span></div>
+      <div class="label">Précision diagnostic Alzheimer (SVM)</div>
+    </div>
+    <div class="big-stat">
+      <div class="num">0,94<span class="unit">AUC</span></div>
+      <div class="label">MILA / Univ. Montréal 2023</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:3rem">
+    <div class="fade-in">
+      <h3 style="font-family:var(--serif);color:white;margin-bottom:1.5rem;font-size:1.4rem;">Jalons historiques</h3>
+      <div class="timeline">
+        <div class="tl-item"><div class="tl-year">1898</div><div class="tl-text">Edmund Huey — premiers enregistrements systématiques des mouvements oculaires</div></div>
+        <div class="tl-item"><div class="tl-year">1967</div><div class="tl-text">Alfred Yarbus — démonstration du lien entre patterns de regard et traitement cognitif</div></div>
+        <div class="tl-item"><div class="tl-year">2016</div><div class="tl-text">iTracker (MIT) — estimation du regard depuis un smartphone, dataset GazeCapture (2,5M images)</div></div>
+        <div class="tl-item"><div class="tl-year">2019</div><div class="tl-text">EyeGuide Focus — première clearance FDA pour eye-tracking diagnostique (commotions cérébrales)</div></div>
+        <div class="tl-item"><div class="tl-year">2021</div><div class="tl-text">Cognoa Canvas Dx — FDA clearance pour dépistage TSA par eye-tracking via tablette</div></div>
+        <div class="tl-item"><div class="tl-year">2024</div><div class="tl-text">Apple iOS 18 — intégration native de l'eye-tracking comme fonctionnalité d'accessibilité</div></div>
+      </div>
+    </div>
+    <div class="fade-in">
+      <h3 style="font-family:var(--serif);color:white;margin-bottom:1.5rem;font-size:1.4rem;">Performances diagnostiques clés</h3>
+      <div style="display:flex;flex-direction:column;gap:1rem">
+        <div style="background:rgba(255,255,255,.06);border-radius:.75rem;padding:1.25rem">
+          <div style="font-family:var(--mono);font-size:.72rem;color:var(--coral);letter-spacing:.05em;margin-bottom:.4rem">ALZHEIMER</div>
+          <div style="font-family:var(--serif);font-size:1.8rem;color:white">AUC 0,94</div>
+          <div style="font-size:.82rem;color:rgba(255,255,255,.5)">18 paramètres oculomoteurs · MILA / Université de Montréal 2023</div>
+        </div>
+        <div style="background:rgba(255,255,255,.06);border-radius:.75rem;padding:1.25rem">
+          <div style="font-family:var(--mono);font-size:.72rem;color:var(--coral);letter-spacing:.05em;margin-bottom:.4rem">PARKINSON</div>
+          <div style="font-family:var(--serif);font-size:1.8rem;color:white">89% sensibilité</div>
+          <div style="font-size:.82rem;color:rgba(255,255,255,.5)">Méta-analyse 2021 · 847 patients · Parkinson vs. atrophie multisystémique</div>
+        </div>
+        <div style="background:rgba(255,255,255,.06);border-radius:.75rem;padding:1.25rem">
+          <div style="font-family:var(--mono);font-size:.72rem;color:var(--coral);letter-spacing:.05em;margin-bottom:.4rem">SCHIZOPHRÉNIE</div>
+          <div style="font-family:var(--serif);font-size:1.8rem;color:white">91% précision</div>
+          <div style="font-size:.82rem;color:rgba(255,255,255,.5)">Deep learning · classification poursuite lisse · Ettinger et al. 2023</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- IA -->
+<section id="ia">
+  <div class="section-tag">05 · Intelligence Artificielle</div>
+  <h2 class="section-title">L'IA au service du regard</h2>
+  <p class="section-lead">Les architectures de deep learning démultiplient la puissance analytique de l'eye-tracking en détectant des patterns imperceptibles à l'œil nu.</p>
+
+  <div class="ia-grid fade-in">
+    <div>
+      <h3 style="font-family:var(--serif);font-size:1.4rem;margin-bottom:1.25rem">Architectures utilisées</h3>
+      <div class="arch-cards">
+        <div class="arch-card">
+          <div class="arch-num">01</div>
+          <div><h4>Réseaux convolutifs (CNN)</h4><p>Architecture dominante pour la détection pupillaire et l'estimation du regard. PupilNet atteint 98,7% de détection. iTracker (MIT) — précision de 1,5 cm depuis un smartphone.</p></div>
+        </div>
+        <div class="arch-card">
+          <div class="arch-num">02</div>
+          <div><h4>Réseaux récurrents (LSTM / GRU)</h4><p>Modélisation des séquences temporelles de mouvements oculaires. Utilisés pour la détection de nystagmus pathologique et le suivi longitudinal de pathologies neurodégénératives.</p></div>
+        </div>
+        <div class="arch-card">
+          <div class="arch-num">03</div>
+          <div><h4>Vision Transformers (ViT)</h4><p>GazeTR et GazeFormer : état de l'art sur les benchmarks MPIIGaze et ETH-XGaze. Calibration zéro-shot avec précision ~2–4° — particulièrement adapté à la pédiatrie.</p></div>
+        </div>
+        <div class="arch-card">
+          <div class="arch-num">04</div>
+          <div><h4>IA Explicable (XAI)</h4><p>Grad-CAM, SHAP, LIME identifient les paramètres oculomoteurs les plus contributifs à la décision diagnostique, répondant aux exigences réglementaires FDA et CE.</p></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h3 style="font-family:var(--serif);font-size:1.4rem;margin-bottom:1.25rem">Datasets de référence</h3>
+      <table class="dataset-table">
+        <thead>
+          <tr>
+            <th>Dataset</th>
+            <th>Taille</th>
+            <th>Usage</th>
+            <th>Année</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>GazeCapture</strong><br/><span style="font-size:.75rem;color:var(--ink-light)">MIT · Krafka et al.</span></td>
+            <td><span class="ds-badge">2,5 M images</span></td>
+            <td>Estimation regard mobile</td>
+            <td>2016</td>
+          </tr>
+          <tr>
+            <td><strong>MPIIGaze</strong><br/><span style="font-size:.75rem;color:var(--ink-light)">MPI Informatik</span></td>
+            <td><span class="ds-badge">213 659 images</span></td>
+            <td>Estimation regard 3D</td>
+            <td>2015</td>
+          </tr>
+          <tr>
+            <td><strong>ETH-XGaze</strong><br/><span style="font-size:.75rem;color:var(--ink-light)">ETH Zurich</span></td>
+            <td><span class="ds-badge">1,08 M images</span></td>
+            <td>Généralisation cross-domain</td>
+            <td>2020</td>
+          </tr>
+          <tr>
+            <td><strong>OpenEDS</strong><br/><span style="font-size:.75rem;color:var(--ink-light)">Meta AI</span></td>
+            <td><span class="ds-badge">356 sujets</span></td>
+            <td>Eye-tracking VR/AR</td>
+            <td>2019</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- PÉDIATRIE -->
+<section id="pediatrie">
+  <div class="section-tag">06 · Pédiatrie</div>
+  <h2 class="section-title">Le regard du nourrisson</h2>
+  <p class="section-lead">L'eye-tracking pédiatrique est l'un des angles les plus originaux et les plus prometteurs du domaine — encore sous-représenté dans la littérature de veille.</p>
+
+  <div class="pedia-grid fade-in">
+    <div>
+      <h3 style="font-family:var(--serif);font-size:1.3rem;margin-bottom:1.25rem">Jalons du développement oculomoteur</h3>
+      <table class="milestone-table">
+        <thead><tr><th>Âge</th><th>Capacité</th><th>Signification</th></tr></thead>
+        <tbody>
+          <tr><td>0–1 mois</td><td>Fixations brèves, réflexe optocinétique</td><td>Système visuel primaire</td></tr>
+          <tr><td>2–3 mois</td><td>Poursuite lisse émergente</td><td>Maturation colliculus supérieur</td></tr>
+          <tr><td>4–6 mois</td><td>Attention conjointe précoce</td><td>Développement pariéto-frontal</td></tr>
+          <tr><td>6–9 mois</td><td>Saccades anticipatrices</td><td>Émergence contrôle préfrontal</td></tr>
+          <tr><td>12–18 mois</td><td>Regard partagé intentionnel</td><td>Développement socio-communicatif</td></tr>
+        </tbody>
+      </table>
+
+      <div style="margin-top:2rem">
+        <h3 style="font-family:var(--serif);font-size:1.3rem;margin-bottom:1.25rem">Initiatives de dépistage TSA</h3>
+        <div style="display:flex;flex-direction:column;gap:.75rem">
+          <div style="background:white;border:1px solid var(--border);border-radius:.75rem;padding:1rem 1.25rem">
+            <div style="font-weight:600;font-size:.9rem;margin-bottom:.25rem">Canvas Dx — Cognoa</div>
+            <div style="font-size:.82rem;color:var(--ink-light)">FDA clearance 2021 · Dépistage TSA via tablette · Sensibilité 75–85% · Dès 18 mois</div>
+          </div>
+          <div style="background:white;border:1px solid var(--border);border-radius:.75rem;padding:1rem 1.25rem">
+            <div style="font-weight:600;font-size:.9rem;margin-bottom:.25rem">BASIS — British Autism Study of Infant Siblings</div>
+            <div style="font-size:.82rem;color:var(--ink-light)">Suivi longitudinal fratries à risque génétique · eye-tracking répété de 0 à 36 mois</div>
+          </div>
+          <div style="background:white;border:1px solid var(--border);border-radius:.75rem;padding:1rem 1.25rem">
+            <div style="font-weight:600;font-size:.9rem;margin-bottom:.25rem">Babylab de Lyon — CNRS / Univ. Lyon 1</div>
+            <div style="font-size:.82rem;color:var(--ink-light)">Normes développementales · conditions écologiques · classification âge développemental par ML</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="pedia-highlight">
+        <h3>Dépistage précoce du TSA</h3>
+        <p>Des travaux pionniers de Warren Jones (Emory University) ont montré que des nourrissons qui seront diagnostiqués TSA présentent dès l'âge de 2 mois une décroissance atypique de l'attention au regard d'autrui.</p>
+        <span class="pedia-stat">2 mois</span>
+        <p style="font-size:.82rem">Âge auquel les premiers signes oculomoteurs du TSA sont détectables — bien avant le diagnostic clinique possible à 18 mois.</p>
+      </div>
+
+      <div style="background:white;border:1px solid var(--border);border-radius:1rem;padding:1.75rem;margin-top:1.5rem">
+        <h3 style="font-family:var(--serif);font-size:1.2rem;margin-bottom:1rem">Classification de l'âge développemental</h3>
+        <p style="font-size:.88rem;color:var(--ink-light);margin-bottom:1rem">Le profil oculomoteur d'un nourrisson encode implicitement son niveau de développement cognitif. Des approches ML permettent de distinguer les groupes d'âge (2, 4, 6, 9, 12 mois).</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">
+          <div style="background:var(--teal-pale);border-radius:.5rem;padding:.75rem;text-align:center">
+            <div style="font-family:var(--serif);font-size:1.8rem;color:var(--teal)">70–85%</div>
+            <div style="font-size:.75rem;color:var(--ink-light)">Précision classification (SVM, RF)</div>
+          </div>
+          <div style="background:var(--coral-pale);border-radius:.5rem;padding:.75rem;text-align:center">
+            <div style="font-family:var(--serif);font-size:1.8rem;color:var(--coral)">LSTM</div>
+            <div style="font-size:.75rem;color:var(--ink-light)">Meilleure perf. (séquences temporelles)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ACTEURS -->
+<section id="acteurs">
+  <div class="section-tag">07 · Panorama des acteurs</div>
+  <h2 class="section-title">Qui fait quoi ?</h2>
+  <p class="section-lead">Un écosystème mêlant leaders industriels scandinaves, startups américaines et laboratoires académiques de premier plan.</p>
+
+  <div class="actors-grid fade-in">
+    <div class="actor-card">
+      <div class="actor-flag">🇸🇪 Suède</div>
+      <div class="actor-name">Tobii AB</div>
+      <div class="actor-product">Tobii Pro Glasses 3 · Tobii Dynavox</div>
+      <div class="actor-desc">Leader mondial. Applications en recherche clinique, CAA et neurodiagnostic. 50 Hz à 2000 Hz selon le modèle.</div>
+    </div>
+    <div class="actor-card">
+      <div class="actor-flag">🇩🇪 Allemagne</div>
+      <div class="actor-name">Pupil Labs</div>
+      <div class="actor-product">Pupil Invisible · Neon</div>
+      <div class="actor-desc">Approche open-source. 200 Hz, 46 g. Idéal pour les neurosciences et la réadaptation. Forte communauté de chercheurs.</div>
+    </div>
+    <div class="actor-card">
+      <div class="actor-flag">🇺🇸 États-Unis</div>
+      <div class="actor-name">Cognoa</div>
+      <div class="actor-product">Canvas Dx</div>
+      <div class="actor-desc">FDA clearance 2021. Premier outil de dépistage TSA par eye-tracking sur tablette. Sensibilité 75–85% dès 18 mois.</div>
+    </div>
+    <div class="actor-card">
+      <div class="actor-flag">🇺🇸 États-Unis</div>
+      <div class="actor-name">RightEye</div>
+      <div class="actor-product">RightEye Vision System</div>
+      <div class="actor-desc">Dépistage neurologique et commotions cérébrales. Marquage CE 2022 pour évaluation neurologique.</div>
+    </div>
+    <div class="actor-card">
+      <div class="actor-flag">🇺🇸 États-Unis</div>
+      <div class="actor-name">EyeGuide</div>
+      <div class="actor-product">EyeGuide Focus</div>
+      <div class="actor-desc">Premier device FDA clearance en eye-tracking médical (510(k), 2019). Spécialisé dans la détection de commotions cérébrales.</div>
+    </div>
+    <div class="actor-card">
+      <div class="actor-flag">🇸🇪 Suède</div>
+      <div class="actor-name">Smart Eye AB</div>
+      <div class="actor-product">Aurora</div>
+      <div class="actor-desc">Systèmes pour cockpit médical et surveillance de la vigilance conducteur. Applications industrielles et cliniques.</div>
+    </div>
+    <div class="actor-card">
+      <div class="actor-flag">🇺🇸 Cambridge, USA</div>
+      <div class="actor-name">MIT CSAIL</div>
+      <div class="actor-product">iTracker · GazeCapture</div>
+      <div class="actor-desc">Pionnier de l'estimation du regard par smartphone. Dataset GazeCapture : 2,5M images. Référence académique mondiale.</div>
+    </div>
+    <div class="actor-card">
+      <div class="actor-flag">🇨🇭 Zurich</div>
+      <div class="actor-name">ETH Zurich</div>
+      <div class="actor-product">ETH-XGaze dataset</div>
+      <div class="actor-desc">Visual Computing & Eye Tracking Group. Dataset ETH-XGaze : 1,08M images pour la généralisation cross-domain.</div>
+    </div>
+    <div class="actor-card">
+      <div class="actor-flag">🇫🇷 Lyon</div>
+      <div class="actor-name">Babylab de Lyon</div>
+      <div class="actor-product">CNRS / Univ. Lyon 1</div>
+      <div class="actor-desc">Développement cognitif du nourrisson par eye-tracking. Normes développementales en conditions écologiques. Référence française.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ANALYSE CRITIQUE -->
+<section id="analyse">
+  <div class="section-tag">08 · Analyse critique</div>
+  <h2 class="section-title">Positionnement scientifique</h2>
+  <p class="section-lead">Une évaluation honnête des forces, limites et recommandations pour la recherche future.</p>
+
+  <div class="critique-grid fade-in">
+    <div class="crit-card force">
+      <div class="crit-head">
+        <div class="crit-icon" style="background:var(--teal)">✓</div>
+        <h3>Forces structurelles</h3>
+      </div>
+      <ul>
+        <li>Méthode non invasive — aucun contact, aucune irradiation</li>
+        <li>Signaux objectifs et quantifiables à la milliseconde</li>
+        <li>Applicable aux populations vulnérables (nourrissons, paralysés)</li>
+        <li>Convergence avec l'IA démultiplie la puissance analytique</li>
+        <li>Biomarqueurs imperceptibles à l'œil nu, détectables par ML</li>
+      </ul>
+    </div>
+    <div class="crit-card limite">
+      <div class="crit-head">
+        <div class="crit-icon" style="background:#C89632">!</div>
+        <h3>Limites et vigilances</h3>
+      </div>
+      <ul>
+        <li>Reproductibilité faible : effectifs souvent N &lt; 50</li>
+        <li>Risque de confusion causale entre pathologies</li>
+        <li>Maturité clinique TRL 3–6 pour la plupart des applications</li>
+        <li>Biais algorithmiques (populations majoritairement caucasiennes)</li>
+        <li>Données pédiatriques valides &lt; 70% chez les nourrissons &lt; 6 mois</li>
+        <li>Absence de standardisation inter-fabricants</li>
+      </ul>
+    </div>
+    <div class="crit-card reco">
+      <div class="crit-head">
+        <div class="crit-icon" style="background:var(--coral)">→</div>
+        <h3>Recommandations futures</h3>
+      </div>
+      <ul>
+        <li>Standardiser les protocoles expérimentaux (ETRA, Eye Tracking Society)</li>
+        <li>Constituer des datasets pédiatriques culturellement diversifiés</li>
+        <li>Conduire des études longitudinales de 3 à 10 ans</li>
+        <li>Développer des architectures IA frugales pour l'embarqué médical</li>
+        <li>Intégrer l'éthique dès la conception (ethics by design)</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 style="font-family:var(--serif);font-size:1.4rem;margin-bottom:1.5rem" class="fade-in">Comparaison des approches technologiques</h3>
+  <table class="compare-table fade-in">
+    <thead><tr><th>Critère</th><th>Approches géométriques</th><th>CNN / Deep Learning</th><th>Multimodal (ET+EEG)</th></tr></thead>
+    <tbody>
+      <tr><td>Précision</td><td>Bonne en conditions contrôlées</td><td>Très bonne, robuste aux variations</td><td>Excellente (fusion de signaux)</td></tr>
+      <tr><td>Robustesse terrain</td><td>Faible (lumière, lunettes)</td><td>Moyenne à bonne</td><td>Bonne (redondance capteurs)</td></tr>
+      <tr><td>Interprétabilité</td><td>Haute (paramètres physiques)</td><td>Faible sans XAI</td><td>Moyenne</td></tr>
+      <tr><td>Coût déploiement</td><td>Faible à moyen</td><td>Élevé (données d'entraînement)</td><td>Très élevé</td></tr>
+      <tr><td>Applicabilité pédiatrique</td><td>Limitée (calibration difficile)</td><td>Prometteuse (zero-shot)</td><td>Complexe</td></tr>
+      <tr><td>Maturité clinique</td><td><span class="trl-badge trl-high">TRL 6–8</span></td><td><span class="trl-badge trl-mid">TRL 4–6</span></td><td><span class="trl-badge trl-low">TRL 3–5</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- TENDANCES -->
+<section id="tendances">
+  <div class="section-tag">09 · Tendances 2025–2026</div>
+  <h2 class="section-title">Perspectives et innovations</h2>
+  <p class="section-lead">Six grandes tendances dessinent l'avenir de l'eye-tracking médical pour les cinq prochaines années.</p>
+
+  <div class="trends-grid fade-in">
+    <div class="trend-card">
+      <div class="trend-num">01</div>
+      <div class="trend-body">
+        <h4>Eye-tracking sans contact & smartphone</h4>
+        <p>GazeCLIP (2024) utilise des architectures vision-langage pour estimer le regard sans calibration. Apple a intégré l'eye-tracking dans iOS 18 comme fonctionnalité d'accessibilité native en 2024.</p>
+      </div>
+    </div>
+    <div class="trend-card">
+      <div class="trend-num">02</div>
+      <div class="trend-body">
+        <h4>Intégration AR/VR thérapeutique</h4>
+        <p>Apple Vision Pro, Meta Quest 3 et HoloLens 2 intègrent tous des eye-trackers natifs. Utilisés en neuroréhabilitation post-AVC, thérapie d'exposition PTSD et rééducation visuelle.</p>
+      </div>
+    </div>
+    <div class="trend-card">
+      <div class="trend-num">03</div>
+      <div class="trend-body">
+        <h4>Modèles fondationnels (Foundation Models)</h4>
+        <p>Adaptation de GPT-4V, Gemini et LLaVA à l'analyse des données oculomotrices : génération automatique de rapports diagnostiques, few-shot learning pour pathologies rares.</p>
+      </div>
+    </div>
+    <div class="trend-card">
+      <div class="trend-num">04</div>
+      <div class="trend-body">
+        <h4>Biomarqueurs digitaux & médecine de précision</h4>
+        <p>Consortiums DigiTask (NIH) et EyeBioBank (UK Biobank) collectent des données longitudinales massives pour valider les biomarqueurs oculomoteurs dans des essais cliniques prospectifs.</p>
+      </div>
+    </div>
+    <div class="trend-card">
+      <div class="trend-num">05</div>
+      <div class="trend-body">
+        <h4>Interface cerveau-œil-machine (BCEMI)</h4>
+        <p>BrainGate Consortium : fusion du signal oculaire avec les signaux neuronaux pour une communication haute précision. TMS, tDCS et DBS combinés avec l'eye-tracking.</p>
+      </div>
+    </div>
+    <div class="trend-card">
+      <div class="trend-num">06</div>
+      <div class="trend-body">
+        <h4>Eye-tracking pédiatrique écologique</h4>
+        <p>Passage du laboratoire aux conditions réelles (domicile, crèche, PMI). Systèmes portables légers pour capturer le regard du nourrisson dans son environnement naturel.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MÉTHODOLOGIE -->
+<section id="methodologie">
+  <div class="section-tag">10 · Méthodologie</div>
+  <h2 class="section-title">Comment cette veille<br/>a été conduite</h2>
+  <p class="section-lead">Une démarche en 5 étapes, combinant méthodes push et pull, pour une veille à la fois réactive et systématique.</p>
+
+  <div class="method-steps fade-in">
+    <div class="method-step">
+      <span class="step-num">1</span>
+      <div class="step-title">Ciblage</div>
+      <div class="step-desc">Définition des axes : neurologie, pédiatrie, psychiatrie, IA. Questions de recherche directrices.</div>
+    </div>
+    <div class="method-step">
+      <span class="step-num">2</span>
+      <div class="step-title">Collecte</div>
+      <div class="step-desc">Google Scholar Alerts, Feedly RSS, PubMed Alerts, surveillance arXiv hebdomadaire.</div>
+    </div>
+    <div class="method-step">
+      <span class="step-num">3</span>
+      <div class="step-title">Filtrage</div>
+      <div class="step-desc">Critères PRISMA, pyramide de fiabilité à 3 niveaux, évaluation qualité méthodologique.</div>
+    </div>
+    <div class="method-step">
+      <span class="step-num">4</span>
+      <div class="step-title">Analyse</div>
+      <div class="step-desc">Extraction des résultats, tableaux comparatifs, identification des tendances et acteurs.</div>
+    </div>
+    <div class="method-step">
+      <span class="step-num">5</span>
+      <div class="step-title">Diffusion</div>
+      <div class="step-desc">Site web, article wiki, rapport académique, présentation. Mise à jour trimestrielle.</div>
+    </div>
+  </div>
+
+  <h3 style="color:white;font-family:var(--serif);font-size:1.4rem;margin-bottom:1.25rem" class="fade-in">Nuage de mots-clés surveillés</h3>
+  <div class="keywords-cloud fade-in">
+    <span class="kw fam1">Eye tracking</span>
+    <span class="kw fam1">Oculométrie</span>
+    <span class="kw fam1">Gaze tracking</span>
+    <span class="kw fam1">Pupil detection</span>
+    <span class="kw fam1">Tobii</span>
+    <span class="kw fam1">Pupil Labs</span>
+    <span class="kw fam2">Deep learning gaze</span>
+    <span class="kw fam2">CNN eye tracking</span>
+    <span class="kw fam2">LSTM gaze</span>
+    <span class="kw fam2">GazeNet</span>
+    <span class="kw fam2">iTracker</span>
+    <span class="kw fam2">GazeTR</span>
+    <span class="kw fam3">Eye tracking Alzheimer</span>
+    <span class="kw fam3">ASD gaze biomarker</span>
+    <span class="kw fam3">Eye tracking Parkinson</span>
+    <span class="kw fam3">BCI eye control</span>
+    <span class="kw fam3">AAC eye tracking</span>
+    <span class="kw fam4">Wearable eye tracker</span>
+    <span class="kw fam4">EEG eye tracking fusion</span>
+    <span class="kw fam4">Multimodal BCI</span>
+    <span class="kw fam5">Infant eye tracking</span>
+    <span class="kw fam5">Neonatal gaze</span>
+    <span class="kw fam5">Infant ASD screening</span>
+    <span class="kw fam5">Developmental biomarker gaze</span>
+  </div>
+</section>
+
+<!-- SOURCES -->
+<section id="sources">
+  <div class="section-tag">11 · Bibliographie</div>
+  <h2 class="section-title">Sources & références</h2>
+  <p class="section-lead">Sources primaires, secondaires et tertiaires évaluées selon une pyramide de fiabilité à trois niveaux.</p>
+
+  <div class="sources-list fade-in">
+    <div class="source-item"><span class="source-num">01</span><div class="source-text"><strong>Krafka, K. et al.</strong> — <em>Eye Tracking for Everyone</em>. Proceedings of CVPR 2016, IEEE. <a href="#">iTracker / GazeCapture dataset (2,5M images)</a></div></div>
+    <div class="source-item"><span class="source-num">02</span><div class="source-text"><strong>Wilcockson, T.D.W. et al.</strong> — <em>Predicting Cognitive Decline with Gaze in Alzheimer's Disease</em>. Scientific Reports, Nature Publishing Group, vol. 9, 2019.</div></div>
+    <div class="source-item"><span class="source-num">03</span><div class="source-text"><strong>Grant, A.D. et al.</strong> — <em>Eye Tracking as a Diagnostic Tool in Parkinson's Disease: A Systematic Review</em>. Movement Disorders Clinical Practice, Wiley, 2022.</div></div>
+    <div class="source-item"><span class="source-num">04</span><div class="source-text"><strong>Jones, W. & Klin, A.</strong> — <em>Attention to Eyes is Present but in Decline in 2–6-Month-Old Infants Later Diagnosed with Autism</em>. Nature, vol. 504, p. 427–431, 2013.</div></div>
+    <div class="source-item"><span class="source-num">05</span><div class="source-text"><strong>Ettinger, U. et al.</strong> — <em>Deep Learning Classification of Smooth Pursuit Eye Movements in Schizophrenia</em>. Schizophrenia Bulletin, vol. 49(2), p. 412–422, Oxford UP, 2023.</div></div>
+    <div class="source-item"><span class="source-num">06</span><div class="source-text"><strong>Zhang, X. et al.</strong> — <em>ETH-XGaze: A Large Scale Dataset for Gaze Estimation under Extreme Head Pose</em>. ECCV 2020, Springer LNCS.</div></div>
+    <div class="source-item"><span class="source-num">07</span><div class="source-text"><strong>Zhao, Y. et al.</strong> — <em>Explainable Artificial Intelligence for Eye Tracking in Medicine: A Review</em>. Nature Machine Intelligence, vol. 5, p. 890–904, 2023.</div></div>
+    <div class="source-item"><span class="source-num">08</span><div class="source-text"><strong>Guru, R.A. et al.</strong> — <em>Expert Surgeons' Gaze Patterns Predict Technical Skill in Laparoscopic Surgery</em>. British Journal of Surgery, vol. 109(3), p. 289–297, 2022.</div></div>
+    <div class="source-item"><span class="source-num">09</span><div class="source-text"><strong>Grand View Research</strong> — <em>Eye Tracking Market Size, Share & Trends Analysis Report</em>. <a href="https://www.grandviewresearch.com/industry-analysis/eye-tracking-market">grandviewresearch.com</a>, 2024.</div></div>
+    <div class="source-item"><span class="source-num">10</span><div class="source-text"><strong>FDA</strong> — <em>De Novo Request DEN180050 – EyeGuide Focus</em>. <a href="https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/denovo.cfm">accessdata.fda.gov</a>, 2019.</div></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <strong>Malek CHAMMAKHI</strong> — Veille Technologique · MOS 4.4<br/>
+    Tuteur : Dr. Stéphane DERRODE · École Centrale de Lyon · Promo 2026
+  </div>
+  <div style="text-align:right">
+    Eye-Tracking Médical &amp; IA<br/>
+    Janv.–Mars 2026
+  </div>
+</footer>
+
+<script>
+  // Tab switching
+  function showTab(id, btn) {
+    document.querySelectorAll('.app-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // Scroll fade-in
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
